@@ -1,0 +1,15 @@
+﻿<Window x:Class="WeatherApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WeatherApp"
+        mc:Ignorable="d"
+        Title="MainWindow" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize">
+    <StackPanel HorizontalAlignment="Left" Height="300" Width="300" Background="#FF8F8F8F">
+        <TextBlock Text="Enter city and press enter to check it's weather:" Margin="10"/>
+        <TextBox x:Name="CityName_TextBox" Margin="10 0 10 0"/>
+        <Button x:Name="CheckWeather_Button" Content="Check" Width="146" Height="25" Margin="10" Click="CheckWeather_Button_Click"/>
+        <TextBlock x:Name="CityWeather_TextBlock" Height="202" Visibility="Hidden" />
+    </StackPanel>
+</Window>

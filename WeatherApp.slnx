@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Models.cs" />
+  </Folder>
+  <Project Path="WeatherApp.csproj" />
+</Solution>
