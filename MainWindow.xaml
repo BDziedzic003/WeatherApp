@@ -6,10 +6,17 @@
         xmlns:local="clr-namespace:WeatherApp"
         mc:Ignorable="d"
         Title="MainWindow" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize">
-    <StackPanel HorizontalAlignment="Left" Height="300" Width="300" Background="#FF8F8F8F">
-        <TextBlock Text="Enter city and press enter to check it's weather:" Margin="10"/>
-        <TextBox x:Name="CityName_TextBox" Margin="10 0 10 0"/>
-        <Button x:Name="CheckWeather_Button" Content="Check" Width="146" Height="25" Margin="10" Click="CheckWeather_Button_Click"/>
-        <TextBlock x:Name="CityWeather_TextBlock" Height="202" Visibility="Hidden" />
+    <StackPanel Margin="10" Width="350">
+        <StackPanel Orientation="Horizontal">
+            <TextBox x:Name="TextBoxCity" Width="260" FontSize="16" KeyDown="CityName_TextBox_KeyDown"/>
+            <Button Content="Search" Width="80" Margin="10,0,0,0" Click="CheckWeather_Button_Click"/>
+        </StackPanel>
+
+        <ListBox x:Name="ListBoxPlaces" Margin="0,10,0,0" FontSize="16"
+             Visibility="Collapsed"
+             DisplayMemberPath="DisplayName"
+             SelectionChanged="ListBoxPlaces_SelectionChanged"/>
+
+        <TextBlock x:Name="TextBlockResult" Margin="0,10,0,0" FontSize="16" TextWrapping="Wrap"/>
     </StackPanel>
 </Window>

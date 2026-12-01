@@ -2,15 +2,12 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Net.Http;
-using System.Text.Json;
 using System.Globalization;
 using System.Net.Http.Json;
+using System.Windows.Controls;
 
 namespace WeatherApp
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         private static readonly HttpClient http = new HttpClient();
@@ -27,36 +24,74 @@ namespace WeatherApp
         {
             if (e.Key == Key.Enter)
             {
-                CheckWeather();
+                GetWeatherToList();
             }
         }
 
         private void CheckWeather_Button_Click(object sender, RoutedEventArgs e)
         {
-            CheckWeather();
+            GetWeatherToList();
         }
 
-        private async void CheckWeather()
+        private async void GetWeatherToList()
         {
             try
             {
-                CityWeather_TextBlock.Visibility = Visibility.Visible;
-                CityWeather_TextBlock.Text = "Loading...";
-                string city = CityName_TextBox.Text;
-                string url = $"https://api.openweathermap.org/geo/1.0/direct" + "$?q={Uri.EscapeDataString(city)}&limit=1&appid={apikey}";
-                var places = await http.GetFromJsonAsync<List<GeoLocation>>(url);
+                TextBlockResult.Text = "Searching...";
+
+                string geoUrl = $"https://api.openweathermap.org/geo/1.0/direct" +
+                                $"?q={Uri.EscapeDataString(TextBoxCity.Text)}&limit=5&appid={apiKey}";
+
+                var places = await http.GetFromJsonAsync<List<GeoLocation>>(geoUrl);
+
                 if (places == null || places.Count == 0)
                 {
-                    CityWeather_TextBlock.Text = "City not found";
+                    TextBlockResult.Text = "City not found";
+                    ListBoxPlaces.Visibility = Visibility.Collapsed;
                     return;
                 }
-                var mainCity = places[0];
+
+                TextBlockResult.Text = "Select a place:";
+                ListBoxPlaces.ItemsSource = places;
+                ListBoxPlaces.Visibility = Visibility.Visible;
             }
-            catch
+            catch (HttpRequestException ex)
             {
-
+                TextBlockResult.Text = $"Connection error: {ex.StatusCode}";
             }
+        }
+        private async void ListBoxPlaces_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (ListBoxPlaces.SelectedItem is GeoLocation place)
+            {
+                ListBoxPlaces.Visibility = Visibility.Collapsed;
+                await ShowWeather(place);
+            }
+        }
+        private async Task ShowWeather(GeoLocation place)
+        {
+            try
+            {
+                TextBlockResult.Text = "Loading...";
 
+                string lat = place.Lat.ToString(CultureInfo.InvariantCulture);
+                string lon = place.Lon.ToString(CultureInfo.InvariantCulture);
+
+                string weatherUrl = $"https://api.openweathermap.org/data/2.5/weather" +
+                                    $"?lat={lat}&lon={lon}&units=metric&lang=pl&appid={apiKey}";
+
+                var weather = await http.GetFromJsonAsync<WeatherResponse>(weatherUrl);
+
+                TextBlockResult.Text =
+                    $"{place.DisplayName}\n" +
+                    $"{weather!.Main.Temp:0.0} °C (feels like {weather.Main.FeelsLike:0.0} °C)\n" +
+                    $"{weather.Weather[0].Description}\n" +
+                    $"Humidity: {weather.Main.Humidity}%, wind: {weather.Wind.Speed} m/s";
+            }
+            catch (HttpRequestException ex)
+            {
+                TextBlockResult.Text = $"Connection error: {ex.StatusCode}";
+            }
         }
     }
 }

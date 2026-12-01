@@ -6,10 +6,22 @@ namespace WeatherApp
     public class GeoLocation
     {
         public string Name { get; set; }
-        public string Lat { get; set; }
-        public string Log { get; set; }
+        public double Lat { get; set; }
+        public double Lon { get; set; }
         public string Country { get; set; }
         public string? State { get; set; }
+
+        [JsonPropertyName("local_names")]
+        public Dictionary<string, string>? LocalNames { get; set; }
+
+        public string DisplayName
+        {
+            get
+            {
+                string name = LocalNames != null && LocalNames.TryGetValue("pl", out var pl) ? pl : Name;
+                return State != null ? $"{name}, {State}, {Country}" : $"{name}, {Country}";
+            }
+        }
 
     }
     public class WeatherResponse
